@@ -1,9 +1,15 @@
 import { env, logger } from '@/config';
 import { AppDataSource } from '@/config/database';
 
-import { InviteTeamUserUseCase, ListTeamUsersUseCase, UpdateTeamMemberUseCase } from '@/modules/team/application/use-cases';
+import { TypeOrmBarberRepository } from '@/modules/catalog/infra/repositories';
+import { InviteTeamUserUseCase, ListTeamBarbersUseCase, ListTeamUsersUseCase, UpdateTeamMemberUseCase } from '@/modules/team/application/use-cases';
 import { TypeOrmTeamInviteRepository, TypeOrmTeamRepository } from '@/modules/team/infra/repositories/';
-import { InviteTeamUserController, ListTeamUsersController, UpdateTeamMemberController } from '@/modules/team/presentation/controllers';
+import {
+  InviteTeamUserController,
+  ListTeamBarbersController,
+  ListTeamUsersController,
+  UpdateTeamMemberController,
+} from '@/modules/team/presentation/controllers';
 import { buildTeamRoutes } from '@/modules/team/presentation/routes/team.routes';
 import { TypeOrmUserRepository } from '@/modules/users';
 
@@ -18,6 +24,7 @@ export function makeTeamModule(): Router {
   const inviteRepository = new TypeOrmTeamInviteRepository(AppDataSource);
   const teamRepository = new TypeOrmTeamRepository(AppDataSource);
   const auditLogger = new TypeOrmAuditLogger(AppDataSource, logger);
+  const barberRepository = new TypeOrmBarberRepository(AppDataSource);
 
   return buildTeamRoutes(
     {
@@ -27,6 +34,7 @@ export function makeTeamModule(): Router {
         new InviteTeamUserUseCase(userRepository, inviteRepository, mailProvider, auditLogger, `${env.WEB_URL}/reset-password`),
       ),
       updateTeamMember: new UpdateTeamMemberController(new UpdateTeamMemberUseCase(userRepository, teamRepository, auditLogger)),
+      listTeamBarbers: new ListTeamBarbersController(new ListTeamBarbersUseCase(barberRepository)),
     },
     makeAuthMiddleware(tokenProvider, userRepository),
   );

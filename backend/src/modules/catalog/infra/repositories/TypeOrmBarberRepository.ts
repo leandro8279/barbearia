@@ -34,4 +34,30 @@ export class TypeOrmBarberRepository implements IBarberRepository {
       BarberMapper.toDomain(barber, nameByUserId.get(barber.userId) || barber.slug || 'Profissional', linksByBarberId.get(barber.id) ?? []),
     );
   }
+
+  async findAll({ userId }: { userId?: string } = {}): Promise<Barber[]> {
+    return this.hydrate(await this.barbers.findBy(userId ? { userId } : {}));
+  }
+
+  private async hydrate(barbers: BarberEntity[]): Promise<Barber[]> {
+    if (!barbers.length) return [];
+
+    const [users, links] = await Promise.all([
+      this.users.find({ where: { id: In(barbers.map((b) => b.userId)) }, select: { id: true, name: true, avatar: true } }),
+      this.links.findBy({ barberId: In(barbers.map((b) => b.id)) }),
+    ]);
+
+    const userById = new Map(users.map((u) => [u.id, u]));
+    const linksByBarberId = Map.groupBy(links, (link) => link.barberId);
+
+    return barbers.map((barber) => {
+      const user = userById.get(barber.userId);
+
+      return BarberMapper.toDomain(
+        { ...barber, photo: barber.photo || user?.avatar || null },
+        user?.name || barber.slug || 'Profissional',
+        linksByBarberId.get(barber.id) ?? [],
+      );
+    });
+  }
 }

@@ -8,6 +8,7 @@ export interface TeamControllers {
   listTeamUsers: IController;
   inviteTeamUser: IController;
   updateTeamMember: IController;
+  listTeamBarbers: IController;
 }
 
 export function buildTeamRoutes(controllers: TeamControllers, auth: RequestHandler): Router {
@@ -16,6 +17,7 @@ export function buildTeamRoutes(controllers: TeamControllers, auth: RequestHandl
   router.get('/admin/users', auth, requirePermission('team.manage'), ExpressControllerAdapter(controllers.listTeamUsers));
   router.post('/admin/users/invite', auth, requirePermission('team.manage'), ExpressControllerAdapter(controllers.inviteTeamUser));
   router.patch('/admin/users/:id', auth, requirePermission('team.manage'), ExpressControllerAdapter(controllers.updateTeamMember));
+  router.get('/admin/team', auth, ExpressControllerAdapter(controllers.listTeamBarbers));
 
   return router;
 }
