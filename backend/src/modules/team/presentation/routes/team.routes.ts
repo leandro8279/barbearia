@@ -11,6 +11,7 @@ export interface TeamControllers {
   listTeamBarbers: IController;
   listTeamServiceCatalog: IController;
   listTimeOffBarbers: IController;
+  previewTimeOff: IController;
 }
 
 export function buildTeamRoutes(controllers: TeamControllers, auth: RequestHandler): Router {
@@ -22,6 +23,7 @@ export function buildTeamRoutes(controllers: TeamControllers, auth: RequestHandl
   router.get('/admin/team', auth, ExpressControllerAdapter(controllers.listTeamBarbers));
   router.get('/admin/team/services', auth, requirePermission('team.write'), ExpressControllerAdapter(controllers.listTeamServiceCatalog));
   router.get('/admin/team/timeoff/barbers', auth, requirePermission('team.write'), ExpressControllerAdapter(controllers.listTimeOffBarbers));
+  router.post('/admin/team/timeoff/preview', auth, requirePermission('team.write'), ExpressControllerAdapter(controllers.previewTimeOff));
 
   return router;
 }
