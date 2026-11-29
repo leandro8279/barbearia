@@ -3,3 +3,4 @@ export * from '@/modules/team/presentation/controllers/InviteTeamUserController'
 export * from '@/modules/team/presentation/controllers/UpdateTeamMemberController';
 export * from '@/modules/team/presentation/controllers/ListTeamBarbersController';
 export * from '@/modules/team/presentation/controllers/ListTeamServiceCatalogController';
+export * from '@/modules/team/presentation/controllers/ListTimeOffBarbersController';

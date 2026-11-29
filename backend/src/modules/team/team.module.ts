@@ -7,6 +7,7 @@ import {
   ListTeamBarbersUseCase,
   ListTeamServiceCatalogUseCase,
   ListTeamUsersUseCase,
+  ListTimeOffBarbersUseCase,
   UpdateTeamMemberUseCase,
 } from '@/modules/team/application/use-cases';
 import { TypeOrmTeamInviteRepository, TypeOrmTeamRepository } from '@/modules/team/infra/repositories/';
@@ -15,6 +16,7 @@ import {
   ListTeamBarbersController,
   ListTeamServiceCatalogController,
   ListTeamUsersController,
+  ListTimeOffBarbersController,
   UpdateTeamMemberController,
 } from '@/modules/team/presentation/controllers';
 import { buildTeamRoutes } from '@/modules/team/presentation/routes/team.routes';
@@ -44,6 +46,7 @@ export function makeTeamModule(): Router {
       updateTeamMember: new UpdateTeamMemberController(new UpdateTeamMemberUseCase(userRepository, teamRepository, auditLogger)),
       listTeamBarbers: new ListTeamBarbersController(new ListTeamBarbersUseCase(barberRepository)),
       listTeamServiceCatalog: new ListTeamServiceCatalogController(new ListTeamServiceCatalogUseCase(serviceRepository)),
+      listTimeOffBarbers: new ListTimeOffBarbersController(new ListTimeOffBarbersUseCase(barberRepository)),
     },
     makeAuthMiddleware(tokenProvider, userRepository),
   );

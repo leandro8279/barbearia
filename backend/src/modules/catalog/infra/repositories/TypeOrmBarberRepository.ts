@@ -5,7 +5,7 @@ import { BarberServiceEntity } from '@/modules/catalog/infra/entities/BarberServ
 import { BarberMapper } from '@/modules/catalog/infra/mappers/BarberMapper';
 import { UserEntity } from '@/modules/users/infra/entities/UserEntity';
 
-import { DataSource, In, Repository } from 'typeorm';
+import { DataSource, FindOptionsWhere, In, Repository } from 'typeorm';
 
 export class TypeOrmBarberRepository implements IBarberRepository {
   private readonly barbers: Repository<BarberEntity>;
@@ -59,5 +59,16 @@ export class TypeOrmBarberRepository implements IBarberRepository {
         linksByBarberId.get(barber.id) ?? [],
       );
     });
+  }
+
+  find(): Promise<Barber[]> {
+    return this.load({});
+  }
+
+  private async load(where: FindOptionsWhere<BarberEntity>): Promise<Barber[]> {
+    const barbers = await this.barbers.findBy(where);
+    if (!barbers.length) return [];
+
+    return this.findActive();
   }
 }
