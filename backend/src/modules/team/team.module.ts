@@ -1,12 +1,19 @@
 import { env, logger } from '@/config';
 import { AppDataSource } from '@/config/database';
 
-import { TypeOrmBarberRepository } from '@/modules/catalog/infra/repositories';
-import { InviteTeamUserUseCase, ListTeamBarbersUseCase, ListTeamUsersUseCase, UpdateTeamMemberUseCase } from '@/modules/team/application/use-cases';
+import { TypeOrmBarberRepository, TypeOrmServiceRepository } from '@/modules/catalog/infra/repositories';
+import {
+  InviteTeamUserUseCase,
+  ListTeamBarbersUseCase,
+  ListTeamServiceCatalogUseCase,
+  ListTeamUsersUseCase,
+  UpdateTeamMemberUseCase,
+} from '@/modules/team/application/use-cases';
 import { TypeOrmTeamInviteRepository, TypeOrmTeamRepository } from '@/modules/team/infra/repositories/';
 import {
   InviteTeamUserController,
   ListTeamBarbersController,
+  ListTeamServiceCatalogController,
   ListTeamUsersController,
   UpdateTeamMemberController,
 } from '@/modules/team/presentation/controllers';
@@ -25,6 +32,7 @@ export function makeTeamModule(): Router {
   const teamRepository = new TypeOrmTeamRepository(AppDataSource);
   const auditLogger = new TypeOrmAuditLogger(AppDataSource, logger);
   const barberRepository = new TypeOrmBarberRepository(AppDataSource);
+  const serviceRepository = new TypeOrmServiceRepository(AppDataSource);
 
   return buildTeamRoutes(
     {
@@ -35,6 +43,7 @@ export function makeTeamModule(): Router {
       ),
       updateTeamMember: new UpdateTeamMemberController(new UpdateTeamMemberUseCase(userRepository, teamRepository, auditLogger)),
       listTeamBarbers: new ListTeamBarbersController(new ListTeamBarbersUseCase(barberRepository)),
+      listTeamServiceCatalog: new ListTeamServiceCatalogController(new ListTeamServiceCatalogUseCase(serviceRepository)),
     },
     makeAuthMiddleware(tokenProvider, userRepository),
   );

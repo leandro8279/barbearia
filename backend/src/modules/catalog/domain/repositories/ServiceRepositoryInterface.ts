@@ -22,6 +22,7 @@ export interface IServiceRepository {
   findById(id: string): Promise<Service | null>;
   findBySlug(slug: string): Promise<Service | null>;
   findPage(filters: ServiceFilters, pagination: PaginationParams): Promise<{ items: Service[]; total: number }>;
+  findAllActive(): Promise<Service[]>;
   create(service: Service, assignments: ServiceBarberAssignment[]): Promise<void>;
   updateActive(service: Service): Promise<void>;
   update(service: Service, assignments: ServiceBarberAssignment[]): Promise<void>;

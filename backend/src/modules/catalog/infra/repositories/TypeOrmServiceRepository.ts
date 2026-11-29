@@ -117,4 +117,10 @@ export class TypeOrmServiceRepository implements IServiceRepository {
       throw this.translateConstraintError(error);
     }
   }
+
+  async findAllActive(): Promise<Service[]> {
+    const entities = await this.repository.find({ where: { active: true }, relations: { category: true } });
+
+    return entities.map(ServiceMapper.toDomain);
+  }
 }
