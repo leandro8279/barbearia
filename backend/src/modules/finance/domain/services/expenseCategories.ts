@@ -14,8 +14,11 @@ const LEGACY_CATEGORY_ALIASES: ReadonlyMap<string, string> = new Map([
 
 export const normalizeCategoryName = (value: string): string => LEGACY_CATEGORY_ALIASES.get(value) ?? value;
 
+export const findCategoryName = (value: string): string | undefined =>
+  EXPENSE_CATEGORIES.find((category) => category.slug === value || category.name === value)?.name;
+
 export function resolveCategoryFilter(value: string): string[] {
-  const canonical = EXPENSE_CATEGORIES.find((category) => category.slug === value || category.name === value)?.name ?? normalizeCategoryName(value);
+  const canonical = findCategoryName(value) ?? normalizeCategoryName(value);
   const aliases = [...LEGACY_CATEGORY_ALIASES].filter(([, target]) => target === canonical).map(([legacy]) => legacy);
 
   return [canonical, ...aliases];
