@@ -15,4 +15,18 @@ export class ExpenseMapper {
       createdAt: entity.createdAt,
     });
   }
+
+  static toPersistence(expense: Expense): ExpenseEntity {
+    return {
+      id: expense.id,
+      description: expense.description,
+      category: expense.category,
+      amountCents: expense.amountCents,
+      dueAt: expense.dueAt,
+      status: expense.status,
+      paidAt: expense.paidAt,
+      recurring: expense.recurring,
+      createdAt: expense.createdAt,
+    };
+  }
 }

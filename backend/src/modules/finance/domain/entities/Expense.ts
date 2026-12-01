@@ -4,6 +4,8 @@ export type ExpenseStatus = (typeof EXPENSE_STATUSES)[number];
 import { normalizeCategoryName } from '@/modules/finance/domain/services/expenseCategories';
 import { startOfLocalDay } from '@/modules/finance/domain/services/financeCalendar';
 
+import { randomUUID } from 'node:crypto';
+
 export const EXPENSE_DISPLAY_STATUSES = ['open', 'paid', 'overdue'] as const;
 export type ExpenseDisplayStatus = (typeof EXPENSE_DISPLAY_STATUSES)[number];
 
@@ -22,6 +24,10 @@ export interface ExpenseProps {
 export class Expense {
   private constructor(private readonly props: ExpenseProps) {}
 
+  static create(input: Pick<ExpenseProps, 'description' | 'category' | 'amountCents' | 'dueAt' | 'recurring'>): Expense {
+    return new Expense({ ...input, id: randomUUID(), status: 'open', paidAt: null, createdAt: new Date() });
+  }
+
   static restore(props: ExpenseProps): Expense {
     return new Expense({ ...props });
   }
@@ -30,6 +36,15 @@ export class Expense {
     if (this.props.status === 'paid') return 'paid';
 
     return this.props.dueAt.getTime() < startOfLocalDay(now).getTime() ? 'overdue' : 'open';
+  }
+
+  markPaid(at: Date): void {
+    this.props.status = 'paid';
+    this.props.paidAt = at;
+  }
+
+  update(input: Pick<ExpenseProps, 'description' | 'category' | 'amountCents' | 'dueAt' | 'recurring'>): void {
+    Object.assign(this.props, input);
   }
 
   get id(): string {
