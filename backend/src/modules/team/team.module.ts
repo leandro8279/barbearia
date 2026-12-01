@@ -4,6 +4,7 @@ import { AppDataSource } from '@/config/database';
 import { TypeOrmBarberRepository, TypeOrmServiceRepository } from '@/modules/catalog/infra/repositories';
 import { TypeOrmUnitRepository } from '@/modules/settings/infra/repositories';
 import {
+  CreateTeamProfileUseCase,
   InviteTeamUserUseCase,
   ListTeamBarbersUseCase,
   ListTeamServiceCatalogUseCase,
@@ -15,6 +16,7 @@ import {
 } from '@/modules/team/application/use-cases';
 import { TypeOrmTeamInviteRepository, TypeOrmTeamRepository, TypeOrmTimeOffRepository } from '@/modules/team/infra/repositories/';
 import {
+  CreateTeamProfileController,
   InviteTeamUserController,
   ListTeamBarbersController,
   ListTeamServiceCatalogController,
@@ -56,6 +58,17 @@ export function makeTeamModule(): Router {
       listTimeOffBarbers: new ListTimeOffBarbersController(new ListTimeOffBarbersUseCase(barberRepository)),
       previewTimeOff: new PreviewTimeOffController(new PreviewTimeOffUseCase(timeOffRepository)),
       previewTeamSchedule: new PreviewTeamScheduleController(new PreviewTeamScheduleUseCase(timeOffRepository, unitRepository)),
+      createTeamProfile: new CreateTeamProfileController(
+        new CreateTeamProfileUseCase(
+          userRepository,
+          teamRepository,
+          barberRepository,
+          serviceRepository,
+          mailProvider,
+          auditLogger,
+          `${env.WEB_URL}/reset-password`,
+        ),
+      ),
     },
     makeAuthMiddleware(tokenProvider, userRepository),
   );

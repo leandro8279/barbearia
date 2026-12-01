@@ -1,3 +1,5 @@
+import { randomUUID } from 'crypto';
+
 export interface BarberServiceLink {
   serviceId: string;
   commissionPct: number;
@@ -6,7 +8,6 @@ export interface BarberServiceLink {
 export interface BarberProps {
   id: string;
   userId: string;
-  /** Nome de exibição (vem do usuário vinculado). */
   name: string;
   slug: string;
   bio: string;
@@ -22,6 +23,10 @@ export interface BarberProps {
 export class Barber {
   private constructor(private readonly props: BarberProps) {}
 
+  static create(input: Omit<BarberProps, 'id'>): Barber {
+    return Barber.restore({ id: randomUUID(), ...input });
+  }
+
   static restore(props: BarberProps): Barber {
     return new Barber({
       ...props,
@@ -30,12 +35,10 @@ export class Barber {
     });
   }
 
-  /** Barbeiro sem nenhum vínculo atende todos os serviços. */
   isAssignedTo(serviceId: string): boolean {
     return this.props.serviceLinks.length === 0 || this.props.serviceLinks.some((link) => link.serviceId === serviceId);
   }
 
-  /** Comissão específica do vínculo, ou null quando não há vínculo explícito. */
   commissionFor(serviceId: string): number | null {
     return this.props.serviceLinks.find((link) => link.serviceId === serviceId)?.commissionPct ?? null;
   }

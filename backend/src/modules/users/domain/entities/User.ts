@@ -171,6 +171,12 @@ export class User {
     return { roleChanged };
   }
 
+  updateStaffProfile(input: { name: string; phone: string; cpf: string | null; avatar: string | null; active: boolean }): void {
+    if (!this.isStaff) throw new Error('Apenas a equipe pode ter o perfil atualizado por aqui');
+
+    Object.assign(this.props, { ...input, name: input.name.trim(), updatedAt: new Date() });
+  }
+
   get isStaff(): boolean {
     return this.props.role !== 'customer';
   }

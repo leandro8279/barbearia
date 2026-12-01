@@ -6,3 +6,4 @@ export * from '@/modules/team/presentation/controllers/ListTeamServiceCatalogCon
 export * from '@/modules/team/presentation/controllers/ListTimeOffBarbersController';
 export * from '@/modules/team/presentation/controllers/PreviewTimeOffController';
 export * from '@/modules/team/presentation/controllers/PreviewTeamScheduleController';
+export * from '@/modules/team/presentation/controllers/CreateTeamProfileController';

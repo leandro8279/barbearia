@@ -13,6 +13,7 @@ export interface TeamControllers {
   listTimeOffBarbers: IController;
   previewTimeOff: IController;
   previewTeamSchedule: IController;
+  createTeamProfile: IController;
 }
 
 export function buildTeamRoutes(controllers: TeamControllers, auth: RequestHandler): Router {
@@ -26,6 +27,7 @@ export function buildTeamRoutes(controllers: TeamControllers, auth: RequestHandl
   router.get('/admin/team/timeoff/barbers', auth, requirePermission('team.write'), ExpressControllerAdapter(controllers.listTimeOffBarbers));
   router.post('/admin/team/timeoff/preview', auth, requirePermission('team.write'), ExpressControllerAdapter(controllers.previewTimeOff));
   router.post('/admin/team/:id/schedule/preview', auth, requirePermission('team.write'), ExpressControllerAdapter(controllers.previewTeamSchedule));
+  router.post('/admin/team', auth, requirePermission('team.write'), ExpressControllerAdapter(controllers.createTeamProfile));
 
   return router;
 }

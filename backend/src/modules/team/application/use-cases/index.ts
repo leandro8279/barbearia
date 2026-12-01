@@ -6,3 +6,4 @@ export * from '@/modules/team/application/use-cases/ListTeamServiceCatalogUseCas
 export * from '@/modules/team/application/use-cases/ListTimeOffBarbersUseCase';
 export * from '@/modules/team/application/use-cases/PreviewTimeOffUseCase';
 export * from '@/modules/team/application/use-cases/PreviewTeamScheduleUseCase';
+export * from '@/modules/team/application/use-cases/CreateTeamProfileUseCase';

@@ -19,4 +19,19 @@ export class BarberMapper {
       serviceLinks: links.map(({ serviceId, commissionPct }) => ({ serviceId, commissionPct })),
     });
   }
+
+  static toPersistence(barber: Barber): BarberEntity {
+    return {
+      id: barber.id,
+      userId: barber.userId,
+      slug: barber.slug,
+      bio: barber.bio,
+      specialties: barber.specialties,
+      commissionServicePct: barber.commissionServicePct,
+      commissionProductPct: barber.commissionProductPct,
+      photo: barber.photo,
+      pixKey: barber.pixKey,
+      active: barber.active,
+    };
+  }
 }
