@@ -5,6 +5,7 @@ import { TypeOrmBarberRepository, TypeOrmServiceRepository } from '@/modules/cat
 import { TypeOrmUnitRepository } from '@/modules/settings/infra/repositories';
 import {
   CreateTeamProfileUseCase,
+  CreateTimeOffUseCase,
   InviteTeamUserUseCase,
   ListTeamBarbersUseCase,
   ListTeamServiceCatalogUseCase,
@@ -17,6 +18,7 @@ import {
 import { TypeOrmTeamInviteRepository, TypeOrmTeamRepository, TypeOrmTimeOffRepository } from '@/modules/team/infra/repositories/';
 import {
   CreateTeamProfileController,
+  CreateTimeOffController,
   InviteTeamUserController,
   ListTeamBarbersController,
   ListTeamServiceCatalogController,
@@ -69,6 +71,7 @@ export function makeTeamModule(): Router {
           `${env.WEB_URL}/reset-password`,
         ),
       ),
+      createTimeOff: new CreateTimeOffController(new CreateTimeOffUseCase(timeOffRepository, auditLogger)),
     },
     makeAuthMiddleware(tokenProvider, userRepository),
   );
