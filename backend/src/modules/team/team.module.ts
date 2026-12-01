@@ -13,6 +13,7 @@ import {
   ListTimeOffBarbersUseCase,
   PreviewTeamScheduleUseCase,
   PreviewTimeOffUseCase,
+  SaveTeamScheduleUseCase,
   UpdateTeamMemberUseCase,
 } from '@/modules/team/application/use-cases';
 import { GetTeamScheduleUseCase } from '@/modules/team/application/use-cases/GetTeamScheduleUseCase';
@@ -29,6 +30,7 @@ import {
   ListTimeOffBarbersController,
   PreviewTeamScheduleController,
   PreviewTimeOffController,
+  SaveTeamScheduleController,
   UpdateTeamMemberController,
 } from '@/modules/team/presentation/controllers';
 import { buildTeamRoutes } from '@/modules/team/presentation/routes/team.routes';
@@ -49,7 +51,8 @@ export function makeTeamModule(): Router {
   const serviceRepository = new TypeOrmServiceRepository(AppDataSource);
   const timeOffRepository = new TypeOrmTimeOffRepository(AppDataSource);
   const unitRepository = new TypeOrmUnitRepository(AppDataSource);
-  const scheduleRepository = new TypeOrmTeamScheduleRepository(AppDataSource);
+
+  const teamScheduleRepository = new TypeOrmTeamScheduleRepository(AppDataSource);
 
   return buildTeamRoutes(
     {
@@ -76,7 +79,10 @@ export function makeTeamModule(): Router {
         ),
       ),
       createTimeOff: new CreateTimeOffController(new CreateTimeOffUseCase(timeOffRepository, auditLogger)),
-      getTeamSchedule: new GetTeamScheduleController(new GetTeamScheduleUseCase(barberRepository, scheduleRepository, unitRepository)),
+      getTeamSchedule: new GetTeamScheduleController(new GetTeamScheduleUseCase(barberRepository, teamScheduleRepository, unitRepository)),
+      saveTeamSchedule: new SaveTeamScheduleController(
+        new SaveTeamScheduleUseCase(timeOffRepository, unitRepository, teamScheduleRepository, auditLogger),
+      ),
     },
     makeAuthMiddleware(tokenProvider, userRepository),
   );

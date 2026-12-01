@@ -16,6 +16,7 @@ export interface TeamControllers {
   createTeamProfile: IController;
   createTimeOff: IController;
   getTeamSchedule: IController;
+  saveTeamSchedule: IController;
 }
 
 export function buildTeamRoutes(controllers: TeamControllers, auth: RequestHandler): Router {
@@ -32,6 +33,7 @@ export function buildTeamRoutes(controllers: TeamControllers, auth: RequestHandl
   router.post('/admin/team', auth, requirePermission('team.write'), ExpressControllerAdapter(controllers.createTeamProfile));
   router.post('/admin/team/timeoff', auth, requirePermission('team.write'), ExpressControllerAdapter(controllers.createTimeOff));
   router.get('/admin/team/:id/schedule', auth, requirePermission('team.write'), ExpressControllerAdapter(controllers.getTeamSchedule));
+  router.patch('/admin/team/:id/schedule', auth, requirePermission('team.write'), ExpressControllerAdapter(controllers.saveTeamSchedule));
 
   return router;
 }
