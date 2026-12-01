@@ -5,7 +5,7 @@ import { bearerAuth, errorContent, jsonContent, registry } from '@/shared/openap
 import { z } from '@/shared/openapi/zod';
 
 import type { PreviewTimeOffResponseDTO } from '@/modules/team/application/dtos/PreviewTimeOffDTO';
-const TimeOffConflictSchema = z.object({
+export const TimeOffConflictSchema = z.object({
   id: z.string().uuid(),
   start: z.string().datetime(),
   end: z.string().datetime(),

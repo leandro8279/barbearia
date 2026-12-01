@@ -2,12 +2,14 @@ import { env, logger } from '@/config';
 import { AppDataSource } from '@/config/database';
 
 import { TypeOrmBarberRepository, TypeOrmServiceRepository } from '@/modules/catalog/infra/repositories';
+import { TypeOrmUnitRepository } from '@/modules/settings/infra/repositories';
 import {
   InviteTeamUserUseCase,
   ListTeamBarbersUseCase,
   ListTeamServiceCatalogUseCase,
   ListTeamUsersUseCase,
   ListTimeOffBarbersUseCase,
+  PreviewTeamScheduleUseCase,
   PreviewTimeOffUseCase,
   UpdateTeamMemberUseCase,
 } from '@/modules/team/application/use-cases';
@@ -18,6 +20,7 @@ import {
   ListTeamServiceCatalogController,
   ListTeamUsersController,
   ListTimeOffBarbersController,
+  PreviewTeamScheduleController,
   PreviewTimeOffController,
   UpdateTeamMemberController,
 } from '@/modules/team/presentation/controllers';
@@ -38,6 +41,7 @@ export function makeTeamModule(): Router {
   const barberRepository = new TypeOrmBarberRepository(AppDataSource);
   const serviceRepository = new TypeOrmServiceRepository(AppDataSource);
   const timeOffRepository = new TypeOrmTimeOffRepository(AppDataSource);
+  const unitRepository = new TypeOrmUnitRepository(AppDataSource);
 
   return buildTeamRoutes(
     {
@@ -51,6 +55,7 @@ export function makeTeamModule(): Router {
       listTeamServiceCatalog: new ListTeamServiceCatalogController(new ListTeamServiceCatalogUseCase(serviceRepository)),
       listTimeOffBarbers: new ListTimeOffBarbersController(new ListTimeOffBarbersUseCase(barberRepository)),
       previewTimeOff: new PreviewTimeOffController(new PreviewTimeOffUseCase(timeOffRepository)),
+      previewTeamSchedule: new PreviewTeamScheduleController(new PreviewTeamScheduleUseCase(timeOffRepository, unitRepository)),
     },
     makeAuthMiddleware(tokenProvider, userRepository),
   );
