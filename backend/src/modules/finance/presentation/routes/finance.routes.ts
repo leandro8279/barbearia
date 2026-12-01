@@ -8,6 +8,8 @@ export interface FinanceControllers {
   getFinanceSummary: IController;
   listExpenses: IController;
   listExpenseCategories: IController;
+  createExpense: IController;
+  markExpensePaid: IController;
 }
 
 export function buildFinanceRoutes(controllers: FinanceControllers, auth: RequestHandler): Router {
@@ -20,6 +22,13 @@ export function buildFinanceRoutes(controllers: FinanceControllers, auth: Reques
     auth,
     requirePermission('finance.read'),
     ExpressControllerAdapter(controllers.listExpenseCategories),
+  );
+  router.post('/admin/finance/expenses', auth, requirePermission('finance.write'), ExpressControllerAdapter(controllers.createExpense));
+  router.post(
+    '/admin/finance/expenses/:id/mark-paid',
+    auth,
+    requirePermission('finance.write'),
+    ExpressControllerAdapter(controllers.markExpensePaid),
   );
 
   return router;
