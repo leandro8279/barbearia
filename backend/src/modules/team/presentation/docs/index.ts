@@ -10,3 +10,4 @@ export * from '@/modules/team/presentation/docs/createTeamProfile.docs';
 export * from '@/modules/team/presentation/docs/createTimeOff.docs';
 export * from '@/modules/team/presentation/docs/getTeamSchedule.docs';
 export * from '@/modules/team/presentation/docs/saveTeamSchedule.docs';
+export * from '@/modules/team/presentation/docs/teamProfile.docs';

@@ -6,6 +6,7 @@ import { TypeOrmUnitRepository } from '@/modules/settings/infra/repositories';
 import {
   CreateTeamProfileUseCase,
   CreateTimeOffUseCase,
+  GetTeamProfileUseCase,
   InviteTeamUserUseCase,
   ListTeamBarbersUseCase,
   ListTeamServiceCatalogUseCase,
@@ -22,6 +23,7 @@ import { TypeOrmTeamScheduleRepository } from '@/modules/team/infra/repositories
 import {
   CreateTeamProfileController,
   CreateTimeOffController,
+  GetTeamProfileController,
   GetTeamScheduleController,
   InviteTeamUserController,
   ListTeamBarbersController,
@@ -83,6 +85,7 @@ export function makeTeamModule(): Router {
       saveTeamSchedule: new SaveTeamScheduleController(
         new SaveTeamScheduleUseCase(timeOffRepository, unitRepository, teamScheduleRepository, auditLogger),
       ),
+      getTeamProfile: new GetTeamProfileController(new GetTeamProfileUseCase(barberRepository, userRepository, serviceRepository)),
     },
     makeAuthMiddleware(tokenProvider, userRepository),
   );

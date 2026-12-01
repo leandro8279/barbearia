@@ -10,3 +10,4 @@ export * from '@/modules/team/presentation/controllers/CreateTeamProfileControll
 export * from '@/modules/team/presentation/controllers/CreateTimeOffController';
 export * from '@/modules/team/presentation/controllers/GetTeamScheduleController';
 export * from '@/modules/team/presentation/controllers/SaveTeamScheduleController';
+export * from '@/modules/team/presentation/controllers/GetTeamProfileController';

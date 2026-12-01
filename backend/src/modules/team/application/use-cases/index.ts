@@ -9,3 +9,4 @@ export * from '@/modules/team/application/use-cases/PreviewTeamScheduleUseCase';
 export * from '@/modules/team/application/use-cases/CreateTeamProfileUseCase';
 export * from '@/modules/team/application/use-cases/CreateTimeOffUseCase';
 export * from '@/modules/team/application/use-cases/SaveTeamScheduleUseCase';
+export * from '@/modules/team/application/use-cases/GetTeamProfileUseCase';
