@@ -8,6 +8,7 @@ import {
   GetNotificationSettingsUseCase,
   MarkNotificationSentUseCase,
   ResendNotificationUseCase,
+  SaveBookingSettingsUseCase,
   SaveBusinessHoursUseCase,
   SaveNotificationSettingsUseCase,
   UpdateBusinessSettingsUseCase,
@@ -26,6 +27,7 @@ import {
   GetNotificationSettingsController,
   MarkNotificationSentController,
   ResendNotificationController,
+  SaveBookingSettingsController,
   SaveBusinessHoursController,
   SaveNotificationSettingsController,
   UpdateBusinessSettingsController,
@@ -67,6 +69,7 @@ export function makeSettingsModule(): Router {
       ),
       getBookingSettings: new GetBookingSettingsController(new GetBookingSettingsUseCase(unitRepository, settingsRepository)),
       markNotificationSent: new MarkNotificationSentController(new MarkNotificationSentUseCase(notificationRepository, userRepository, auditLogger)),
+      saveBookingSettings: new SaveBookingSettingsController(new SaveBookingSettingsUseCase(unitRepository, settingsRepository, auditLogger)),
     },
     makeAuthMiddleware(tokenProvider, userRepository),
   );

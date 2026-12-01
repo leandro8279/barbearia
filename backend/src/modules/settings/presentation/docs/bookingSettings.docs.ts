@@ -1,5 +1,7 @@
 import type { GetBookingSettingsResponseDTO } from '@/modules/settings/application/dtos/GetBookingSettingsDTO';
 
+import { saveBookingSettingsBodySchema } from '@/modules/settings/presentation/validators/saveBookingSettings.schema';
+
 import { bearerAuth, errorContent, jsonContent, registry } from '@/shared/openapi/registry';
 import { z } from '@/shared/openapi/zod';
 
@@ -34,5 +36,23 @@ registry.registerPath({
     200: { description: 'Regras de agendamento', content: jsonContent(BookingSettingsSchema) },
     401: { description: 'Token ausente, inválido ou expirado', content: errorContent },
     403: { description: 'Sem permissão', content: errorContent },
+  },
+});
+
+registry.registerPath({
+  method: 'patch',
+  path: '/api/admin/settings/booking',
+  tags: ['Configurações'],
+  summary: 'Salvar regras de agendamento (admin)',
+  description:
+    'Substitui as regras de agendamento da unidade principal (corpo completo). Grade de 15 ou 30 min. Registra auditoria. Exige a permissão settings.write.',
+  security: [{ [bearerAuth.name]: [] }],
+  request: { body: { content: jsonContent(saveBookingSettingsBodySchema) } },
+  responses: {
+    200: { description: 'Regras salvas', content: jsonContent(BookingSettingsSchema) },
+    401: { description: 'Token ausente, inválido ou expirado', content: errorContent },
+    403: { description: 'Sem permissão', content: errorContent },
+    404: { description: 'Unidade não encontrada', content: errorContent },
+    422: { description: 'Dados inválidos', content: errorContent },
   },
 });

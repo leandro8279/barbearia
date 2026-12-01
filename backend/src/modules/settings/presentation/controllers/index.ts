@@ -7,3 +7,4 @@ export * from '@/modules/settings/presentation/controllers/SaveNotificationSetti
 export * from '@/modules/settings/presentation/controllers/ResendNotificationController';
 export * from '@/modules/settings/presentation/controllers/GetBookingSettingsController';
 export * from '@/modules/settings/presentation/controllers/MarkNotificationSentController';
+export * from '@/modules/settings/presentation/controllers/SaveBookingSettingsController';

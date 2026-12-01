@@ -14,6 +14,7 @@ export interface SettingsControllers {
   resendNotification: IController;
   getBookingSettings: IController;
   markNotificationSent: IController;
+  saveBookingSettings: IController;
 }
 
 export function buildSettingsRoutes(controllers: SettingsControllers, auth: RequestHandler): Router {
@@ -48,6 +49,7 @@ export function buildSettingsRoutes(controllers: SettingsControllers, auth: Requ
     requirePermission('settings.write'),
     ExpressControllerAdapter(controllers.markNotificationSent),
   );
+  router.patch('/admin/settings/booking', auth, requirePermission('settings.write'), ExpressControllerAdapter(controllers.saveBookingSettings));
 
   return router;
 }

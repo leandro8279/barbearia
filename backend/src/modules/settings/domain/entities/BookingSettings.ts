@@ -27,6 +27,10 @@ export const DEFAULT_BOOKING_SETTINGS: BookingSettingsProps = {
 export class BookingSettings {
   private constructor(private readonly props: BookingSettingsProps) {}
 
+  static create(props: BookingSettingsProps): BookingSettings {
+    return new BookingSettings({ ...props });
+  }
+
   static defaults(): BookingSettings {
     return BookingSettings.restore();
   }

@@ -7,3 +7,4 @@ export * from '@/modules/settings/application/use-cases/SaveNotificationSettings
 export * from '@/modules/settings/application/use-cases/ResendNotificationUseCase';
 export * from '@/modules/settings/application/use-cases/GetBookingSettingsUseCase';
 export * from '@/modules/settings/application/use-cases/MarkNotificationSentUseCase';
+export * from '@/modules/settings/application/use-cases/SaveBookingSettingsUseCase';

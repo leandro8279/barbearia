@@ -91,4 +91,21 @@ export class TypeOrmSettingsRepository implements ISettingsRepository {
 
     return entity ? SettingsMapper.toBookingDomain(entity) : null;
   }
+
+  async saveBooking(unitId: string, settings: BookingSettings): Promise<string> {
+    const booking = SettingsMapper.toBookingPersistence(settings);
+
+    return this.dataSource.transaction(async (manager) => {
+      const current = await manager.findOneBy(SettingsEntity, { unitId });
+
+      if (current) {
+        await manager.update(SettingsEntity, { id: current.id }, { booking });
+        return current.id;
+      }
+
+      const id = randomUUID();
+      await manager.insert(SettingsEntity, { id, unitId, business: {}, booking, notifications: {} });
+      return id;
+    });
+  }
 }
