@@ -27,6 +27,10 @@ export class TypeOrmExpenseRepository implements IExpenseRepository {
     this.repository = dataSource.getRepository(ExpenseEntity);
   }
 
+  async create(expense: Expense): Promise<void> {
+    await this.repository.insert(ExpenseMapper.toPersistence(expense));
+  }
+
   async findPage(
     { search, categories, status, dueFrom, dueTo, overdueBefore, sortField, direction }: ExpenseFilters,
     pagination: PaginationParams,
@@ -56,5 +60,23 @@ export class TypeOrmExpenseRepository implements IExpenseRepository {
       .getManyAndCount();
 
     return { items: entities.map(ExpenseMapper.toDomain), total };
+  }
+
+  async markPaid({ id, paidAt }: Expense): Promise<boolean> {
+    const result = await this.repository.update({ id, status: 'open' }, { status: 'paid', paidAt });
+
+    return Boolean(result.affected);
+  }
+
+  async findById(id: string): Promise<Expense | null> {
+    const entity = await this.repository.findOneBy({ id });
+
+    return entity ? ExpenseMapper.toDomain(entity) : null;
+  }
+
+  async update(expense: Expense): Promise<void> {
+    const { id, ...data } = ExpenseMapper.toPersistence(expense);
+
+    await this.repository.update({ id }, data);
   }
 }

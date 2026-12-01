@@ -21,4 +21,8 @@ export interface ExpenseFilters {
 
 export interface IExpenseRepository {
   findPage(filters: ExpenseFilters, pagination: PaginationParams): Promise<{ items: Expense[]; total: number }>;
+  create(expense: Expense): Promise<void>;
+  findById(id: string): Promise<Expense | null>;
+  update(expense: Expense): Promise<void>;
+  markPaid(expense: Expense): Promise<boolean>;
 }
