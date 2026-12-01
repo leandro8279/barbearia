@@ -71,4 +71,10 @@ export class TypeOrmBarberRepository implements IBarberRepository {
 
     return this.findActive();
   }
+
+  async findById(id: string): Promise<Barber | null> {
+    const entity = await this.barbers.findOneBy({ id });
+
+    return entity ? (await this.hydrate([entity]))[0] : null;
+  }
 }

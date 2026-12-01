@@ -8,3 +8,4 @@ export * from '@/modules/team/presentation/controllers/PreviewTimeOffController'
 export * from '@/modules/team/presentation/controllers/PreviewTeamScheduleController';
 export * from '@/modules/team/presentation/controllers/CreateTeamProfileController';
 export * from '@/modules/team/presentation/controllers/CreateTimeOffController';
+export * from '@/modules/team/presentation/controllers/GetTeamScheduleController';

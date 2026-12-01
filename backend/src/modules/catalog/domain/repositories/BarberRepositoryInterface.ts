@@ -4,4 +4,5 @@ export interface IBarberRepository {
   findActive(): Promise<Barber[]>;
   findAll(filter?: { userId?: string }): Promise<Barber[]>;
   find(): Promise<Barber[]>;
+  findById(id: string): Promise<Barber | null>;
 }
