@@ -1,11 +1,14 @@
 import type { ListExpensesResponseDTO } from '@/modules/finance/application/dtos/ListExpensesDTO';
+import { ExpenseResponseDTO } from '@/modules/finance/application/dtos/ExpenseResponseDTO';
 import { EXPENSE_DISPLAY_STATUSES, EXPENSE_STATUSES } from '@/modules/finance/domain/entities/Expense';
 import { EXPENSE_SORT_FIELDS, EXPENSE_STATUS_FILTERS } from '@/modules/finance/domain/repositories/ExpenseRepositoryInterface';
+import { createExpenseBodySchema } from '@/modules/finance/presentation/validators/createExpense.schema';
+import { markExpensePaidParamsSchema } from '@/modules/finance/presentation/validators/markExpensePaid.schema';
 
 import { bearerAuth, errorContent, jsonContent, registry } from '@/shared/openapi/registry';
 import { z } from '@/shared/openapi/zod';
 
-const ExpenseSchema = z.object({
+export const ExpenseSchema = z.object({
   id: z.string().uuid(),
   description: z.string().openapi({ example: 'Aluguel da unidade' }),
   category: z.string().openapi({ example: 'Aluguel' }),
@@ -60,5 +63,43 @@ registry.registerPath({
     401: { description: 'Token ausente, inválido ou expirado', content: errorContent },
     403: { description: 'Sem permissão', content: errorContent },
     422: { description: 'Status de despesa inválido', content: errorContent },
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/admin/finance/expenses',
+  tags: ['Financeiro'],
+  summary: 'Criar despesa (admin)',
+  description:
+    'Cria a despesa com status `open`. `category` aceita slug ou nome. Data só com dia (AAAA-MM-DD) vale o início do dia em America/Sao_Paulo. Registra auditoria. Exige a permissão finance.write.',
+  security: [{ [bearerAuth.name]: [] }],
+  request: { body: { content: jsonContent(createExpenseBodySchema) } },
+  responses: {
+    201: { description: 'Despesa criada', content: jsonContent(ExpenseSchema) },
+    401: { description: 'Token ausente, inválido ou expirado', content: errorContent },
+    403: { description: 'Sem permissão', content: errorContent },
+    422: { description: 'Dados inválidos', content: errorContent },
+  },
+});
+
+type AssertExpenseDocMatchesDTO = ExpenseResponseDTO extends z.infer<typeof ExpenseSchema> ? true : never;
+export const assertExpenseDocMatchesDTO: AssertExpenseDocMatchesDTO = true;
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/admin/finance/expenses/{id}/mark-paid',
+  tags: ['Financeiro'],
+  summary: 'Marcar despesa como paga (admin)',
+  description: 'Muda o status para `paid` e grava `paidAt` com a data atual. Registra auditoria. Exige a permissão finance.write.',
+  security: [{ [bearerAuth.name]: [] }],
+  request: { params: markExpensePaidParamsSchema },
+  responses: {
+    200: { description: 'Despesa paga', content: jsonContent(ExpenseSchema) },
+    401: { description: 'Token ausente, inválido ou expirado', content: errorContent },
+    403: { description: 'Sem permissão', content: errorContent },
+    404: { description: 'Despesa não encontrada', content: errorContent },
+    409: { description: 'A despesa já está paga', content: errorContent },
+    422: { description: 'Id inválido', content: errorContent },
   },
 });
