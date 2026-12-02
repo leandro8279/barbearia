@@ -2,9 +2,9 @@ import { AvailableBarber, getAvailableBarbers } from '@/modules/booking/api/book
 
 import { formatBRL, formatDateTime, formatDuration } from '@/shared/lib/format';
 import { MobxQuery } from '@/shared/lib/query';
-import { useBookingDraftStore } from '@/shared/stores/booking-draft-store';
+import { bookingDraftStore } from '@/shared/stores/booking-draft.store';
 
-import { makeAutoObservable, observableRef, reaction, runInAction } from 'mobx';
+import { makeAutoObservable, observableRef, reaction } from 'mobx';
 
 type BarberStepPageStoreExclude = 'barbersQuery' | 'navigate';
 
@@ -22,18 +22,14 @@ export interface BarberOptionView {
 }
 
 export class BarberStepPageStore {
-  serviceIds: string[];
   selectedChoice: string;
 
   private readonly navigate: (path: string) => void;
   private readonly barbersQuery = new MobxQuery<AvailableBarber[]>();
 
   constructor(navigate: (path: string) => void) {
-    const draft = useBookingDraftStore.getState();
     this.navigate = navigate;
-    this.serviceIds = draft.serviceIds;
-    this.selectedChoice = draft.barberId ?? 'any';
-
+    this.selectedChoice = bookingDraftStore.barberId ?? 'any';
     makeAutoObservable<BarberStepPageStore, BarberStepPageStoreExclude>(this, { barbersQuery: false, navigate: false, serviceIds: observableRef }, { autoBind: true });
   }
 
@@ -50,6 +46,10 @@ export class BarberStepPageStore {
   }
 
   // ---------- Dados derivados ----------
+  get serviceIds() {
+    return bookingDraftStore.serviceIds;
+  }
+
   get hasServices() {
     return this.serviceIds.length > 0;
   }
@@ -117,13 +117,6 @@ export class BarberStepPageStore {
   // Mantém serviceIds em sincronia com o draft e aplica as guardas da etapa.
   // Retorna o disposer para ser usado em cleanup.
   bindGuards() {
-    const syncDraft = () =>
-      runInAction(() => {
-        this.serviceIds = useBookingDraftStore.getState().serviceIds;
-      });
-    syncDraft();
-    const unsubscribeDraft = useBookingDraftStore.subscribe(syncDraft);
-
     const disposeRedirect = reaction(
       () => !this.hasServices,
       (empty) => {
@@ -141,7 +134,6 @@ export class BarberStepPageStore {
     );
 
     return () => {
-      unsubscribeDraft();
       disposeRedirect();
       disposeUnavailable();
     };
@@ -154,12 +146,12 @@ export class BarberStepPageStore {
 
   chooseAny() {
     this.selectedChoice = 'any';
-    useBookingDraftStore.getState().setBarberId(null);
+    bookingDraftStore.setBarberId(null);
   }
 
   chooseBarber(id: number) {
     this.selectedChoice = String(id);
-    useBookingDraftStore.getState().setBarberId(String(id));
+    bookingDraftStore.setBarberId(String(id));
   }
 
   goToServices() {
@@ -168,9 +160,9 @@ export class BarberStepPageStore {
 
   continueBooking() {
     if (!this.canContinue) return;
-    const draft = useBookingDraftStore.getState();
-    if (this.isAnySelected) draft.setBarberId(null);
-    draft.setStep('slot');
+
+    if (this.isAnySelected) bookingDraftStore.setBarberId(null);
+    bookingDraftStore.setStep('slot');
     this.navigate('/agendar/horario');
   }
 }

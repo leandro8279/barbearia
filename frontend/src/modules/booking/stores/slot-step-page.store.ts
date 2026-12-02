@@ -1,3 +1,5 @@
+import { KeyboardEvent } from 'react';
+
 /* eslint-disable no-useless-assignment */
 import { AvailabilitySlot, AvailableBarber, createSlotHold, deleteSlotHold, getAvailabilityDays, getAvailabilitySlots, getAvailableBarbers } from '@/modules/booking/api/booking';
 
@@ -6,16 +8,14 @@ import { HttpError } from '@/shared/lib/http';
 import { MobxQuery } from '@/shared/lib/query';
 import { queryClient } from '@/shared/lib/query-client';
 import { BUSINESS_TIME_ZONE } from '@/shared/lib/time';
-import { useBookingDraftStore } from '@/shared/stores/booking-draft-store';
+import { bookingDraftStore } from '@/shared/stores/booking-draft.store';
 
-import { createAtom, makeAutoObservable, runInAction } from 'mobx';
-
-import type { KeyboardEvent } from 'react';
+import { makeAutoObservable, runInAction } from 'mobx';
 
 type DaysResponse = Awaited<ReturnType<typeof getAvailabilityDays>>;
 type SlotsResponse = Awaited<ReturnType<typeof getAvailabilitySlots>>;
 
-type SlotStepPageStoreExclude = 'daysQuery' | 'slotsQuery' | 'barbersQuery' | 'navigate' | 'draftAtom' | 'unsubscribeDraft';
+type SlotStepPageStoreExclude = 'daysQuery' | 'slotsQuery' | 'barbersQuery' | 'navigate';
 
 function currentBusinessMonth(): string {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: BUSINESS_TIME_ZONE, year: 'numeric', month: '2-digit' }).formatToParts(new Date());
@@ -63,8 +63,8 @@ function validServices(serviceIds: string[]) {
 }
 
 export class SlotStepPageStore {
-  month = useBookingDraftStore.getState().date?.slice(0, 7) ?? currentBusinessMonth();
-  focusedDate: string | null = useBookingDraftStore.getState().date;
+  month = bookingDraftStore.date?.slice(0, 7) ?? currentBusinessMonth();
+  focusedDate: string | null = bookingDraftStore.date;
   holdError: string | null = null;
   holdNotice: string | null = null;
   isChangingDate = false;
@@ -76,29 +76,14 @@ export class SlotStepPageStore {
   private readonly slotsQuery = new MobxQuery<SlotsResponse>();
   private readonly barbersQuery = new MobxQuery<AvailableBarber[]>();
 
-  // Zustand não é observável pelo MobX: este atom reassina o draft só enquanto a página observa.
-  private unsubscribeDraft?: () => void;
-  private readonly draftAtom = createAtom(
-    'booking-draft',
-    () => {
-      this.unsubscribeDraft = useBookingDraftStore.subscribe(() => this.draftAtom.reportChanged());
-    },
-    () => this.unsubscribeDraft?.(),
-  );
-
   constructor(navigate: (path: string) => void) {
     this.navigate = navigate;
-    makeAutoObservable<SlotStepPageStore, SlotStepPageStoreExclude>(
-      this,
-      { daysQuery: false, slotsQuery: false, barbersQuery: false, navigate: false, draftAtom: false, unsubscribeDraft: false },
-      { autoBind: true },
-    );
+    makeAutoObservable<SlotStepPageStore, SlotStepPageStoreExclude>(this, { daysQuery: false, slotsQuery: false, barbersQuery: false, navigate: false }, { autoBind: true });
   }
 
   // ---------- Draft (Zustand) ----------
   private get draft() {
-    this.draftAtom.reportObserved();
-    return useBookingDraftStore.getState();
+    return bookingDraftStore;
   }
 
   get hasServices() {
@@ -298,15 +283,14 @@ export class SlotStepPageStore {
       if (previousHoldKey) await releaseHold(previousHoldKey);
       const hold = await createSlotHold({ barberId: slot.barberId, serviceIds, start: slot.start });
       runInAction(() => {
-        const draft = useBookingDraftStore.getState();
-        draft.setBarberId(String(hold.barberId));
-        draft.setSlot(date, businessTime(hold.start), { key: hold.key, expiresAt: getClientExpiry(hold.expiresAt, hold.serverTime) });
+        bookingDraftStore.setBarberId(String(hold.barberId));
+        bookingDraftStore.setSlot(date, businessTime(hold.start), { key: hold.key, expiresAt: getClientExpiry(hold.expiresAt, hold.serverTime) });
         this.holdError = null;
         this.holdNotice = `Horário reservado às ${businessTime(hold.start)}. Ele ficará guardado por cinco minutos.`;
       });
     } catch (error) {
       runInAction(() => {
-        if (previousHoldKey) useBookingDraftStore.getState().setSlot(date, null, null);
+        if (previousHoldKey) bookingDraftStore.setSlot(date, null, null);
         this.holdError =
           error instanceof HttpError && error.status === 409 ?
             'Esse horário acabou de ser reservado. Atualizamos as opções; escolha outro horário.'
@@ -329,7 +313,7 @@ export class SlotStepPageStore {
     try {
       if (holdKey) await this.release(holdKey);
       runInAction(() => {
-        useBookingDraftStore.getState().setSlot(date, null, null);
+        bookingDraftStore.setSlot(date, null, null);
         if (holdKey) this.holdNotice = 'Reserva liberada. Escolha um horário para esta data.';
       });
     } catch (error) {
@@ -355,7 +339,7 @@ export class SlotStepPageStore {
 
   handleHoldExpired() {
     const expiredKey = this.holdKey;
-    useBookingDraftStore.getState().setSlot(this.selectedDate, null, null);
+    bookingDraftStore.setSlot(this.selectedDate, null, null);
     this.holdNotice = 'Sua reserva expirou. Escolha outro horário para continuar.';
     if (expiredKey) void this.release(expiredKey).catch(() => undefined);
   }
@@ -368,7 +352,7 @@ export class SlotStepPageStore {
     try {
       await this.release(holdKey);
       runInAction(() => {
-        useBookingDraftStore.getState().setSlot(this.selectedDate, null, null);
+        bookingDraftStore.setSlot(this.selectedDate, null, null);
         this.holdNotice = 'Reserva liberada. Você pode escolher outro horário.';
       });
     } catch (error) {
@@ -380,7 +364,7 @@ export class SlotStepPageStore {
 
   continueBooking() {
     if (!this.activeHold || !this.holdKey) return;
-    useBookingDraftStore.getState().setStep('details');
+    bookingDraftStore.setStep('details');
     this.navigate('/agendar/dados');
   }
 

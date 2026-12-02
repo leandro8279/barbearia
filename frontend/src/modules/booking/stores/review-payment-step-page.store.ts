@@ -8,19 +8,15 @@ import { MobxMutation } from '@/shared/lib/mutation';
 import { MobxQuery } from '@/shared/lib/query';
 import { queryClient } from '@/shared/lib/query-client';
 import { BUSINESS_TIME_ZONE, FIXED_OFFSET } from '@/shared/lib/time';
-import { useBookingDraftStore } from '@/shared/stores/booking-draft-store';
+import { bookingDraftStore } from '@/shared/stores/booking-draft.store';
 import { useSessionStore } from '@/shared/stores/session-store';
 
-import { compareStructural, makeAutoObservable, observableRef, reaction, runInAction } from 'mobx';
+import { compareStructural, makeAutoObservable, reaction, runInAction } from 'mobx';
 
 import type { BookingReviewValues } from '@/modules/booking/schemas/booking-review.schema';
 import type { UseFormReturn } from 'react-hook-form';
-
 type Catalog = Awaited<ReturnType<typeof getPublicServiceCatalog>>;
 type Barbers = Awaited<ReturnType<typeof getAvailableBarbers>>;
-
-type DraftState = ReturnType<typeof useBookingDraftStore.getState>;
-type DraftSnapshot = Pick<DraftState, 'serviceIds' | 'barberId' | 'date' | 'time' | 'holdKey' | 'holdExpiresAt' | 'customerName' | 'customerPhone'>;
 
 interface SuggestedSlot {
   barberId: number;
@@ -33,20 +29,6 @@ interface ReviewPaymentStepPageStoreDeps {
 }
 
 type ReviewPaymentStepPageStoreExclude = 'navigate' | 'form' | 'catalogQuery' | 'barbersQuery' | 'estimateQuery' | 'policyQuery' | 'bookingMutation' | 'expiryTimer' | 'completed';
-
-function readDraft(): DraftSnapshot {
-  const state = useBookingDraftStore.getState();
-  return {
-    serviceIds: state.serviceIds,
-    barberId: state.barberId,
-    date: state.date,
-    time: state.time,
-    holdKey: state.holdKey,
-    holdExpiresAt: state.holdExpiresAt,
-    customerName: state.customerName,
-    customerPhone: state.customerPhone,
-  };
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -89,7 +71,6 @@ function isHoldExpired(expiresAt: string | null): boolean {
 }
 
 export class ReviewPaymentStepPageStore {
-  draft: DraftSnapshot = readDraft();
   reservationExpired: boolean;
   submitError: string | null = null;
   suggestedSlot: SuggestedSlot | null = null;
@@ -110,7 +91,7 @@ export class ReviewPaymentStepPageStore {
   constructor({ navigate, form }: ReviewPaymentStepPageStoreDeps) {
     this.navigate = navigate;
     this.form = form;
-    this.reservationExpired = isHoldExpired(this.draft.holdExpiresAt);
+    this.reservationExpired = isHoldExpired(bookingDraftStore.holdExpiresAt);
     this.bookingMutation = new MobxMutation<CreatedAppointment, unknown, void>({
       mutationFn: () => this.createBooking(),
       onSuccess: (appointment) => this.handleBookingSuccess(appointment),
@@ -120,7 +101,6 @@ export class ReviewPaymentStepPageStore {
     makeAutoObservable<ReviewPaymentStepPageStore, ReviewPaymentStepPageStoreExclude>(
       this,
       {
-        draft: observableRef,
         form: false,
         navigate: false,
         catalogQuery: false,
@@ -137,8 +117,6 @@ export class ReviewPaymentStepPageStore {
 
   // ---------- Ciclo de vida (assinaturas externas) ----------
   connect() {
-    const unsubscribeDraft = useBookingDraftStore.subscribe(() => this.syncDraft());
-
     const disposeExpiry = reaction(
       () => this.draft.holdExpiresAt,
       () => this.scheduleExpiry(),
@@ -153,24 +131,17 @@ export class ReviewPaymentStepPageStore {
           this.navigate(target);
           return;
         }
-        if (active) useBookingDraftStore.getState().setStep('review');
+        if (active) bookingDraftStore.setStep('review');
       },
       { fireImmediately: true, equals: compareStructural },
     );
 
     return () => {
-      unsubscribeDraft();
       disposeExpiry();
       disposeRedirect();
       window.clearTimeout(this.expiryTimer);
       this.bookingMutation.dispose();
     };
-  }
-
-  private syncDraft() {
-    const next = readDraft();
-    if (compareStructural(this.draft, next)) return;
-    this.draft = next;
   }
 
   private scheduleExpiry() {
@@ -186,6 +157,10 @@ export class ReviewPaymentStepPageStore {
   }
 
   // ---------- Queries ----------
+  private get draft() {
+    return bookingDraftStore;
+  }
+
   private get hasValidServiceCount() {
     return this.draft.serviceIds.length > 0 && this.draft.serviceIds.length <= 4;
   }
@@ -366,7 +341,7 @@ export class ReviewPaymentStepPageStore {
     void queryClient.invalidateQueries({ queryKey: ['availability-slots'] });
     void queryClient.invalidateQueries({ queryKey: ['appointments'] });
     this.completed = true;
-    useBookingDraftStore.getState().clearAfterBooking();
+    bookingDraftStore.clearAfterBooking();
     const tokenFragment = appointment.guestToken ? `#token=${encodeURIComponent(appointment.guestToken)}` : '';
     this.navigate(`/agendar/confirmado/${appointment.id}${tokenFragment}`);
   }
@@ -413,12 +388,12 @@ export class ReviewPaymentStepPageStore {
         }
       }
     }
-    const draft = useBookingDraftStore.getState();
+
     const suggested = this.suggestedSlot;
     const targetDate = suggested ? businessDateTime(suggested.start).date : date;
-    if (suggested && String(suggested.barberId) !== barberId) draft.setBarberId(String(suggested.barberId));
-    draft.setSlot(targetDate, null, null);
-    draft.setStep('slot');
+    if (suggested && String(suggested.barberId) !== barberId) bookingDraftStore.setBarberId(String(suggested.barberId));
+    bookingDraftStore.setSlot(targetDate, null, null);
+    bookingDraftStore.setStep('slot');
     this.navigate('/agendar/horario');
   }
 

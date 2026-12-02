@@ -2,7 +2,7 @@ import { AppointmentListParams, AppointmentListView, CustomerAppointment, getMyA
 import { getPublicBarbers } from '@/modules/site/api/barbers';
 
 import { MobxQuery } from '@/shared/lib/query';
-import { useBookingDraftStore } from '@/shared/stores/booking-draft-store';
+import { bookingDraftStore } from '@/shared/stores/booking-draft.store';
 
 import { makeAutoObservable } from 'mobx';
 
@@ -168,10 +168,9 @@ export class AccountAppointmentsPageStore {
     const serviceIds = appointment.items.map((item) => String(item.serviceId)).filter(Boolean);
     if (!serviceIds.length) return;
 
-    const draft = useBookingDraftStore.getState();
-    draft.setServiceIds(serviceIds);
-    draft.setBarberId(String(appointment.barberId));
-    draft.setStep('services');
+    bookingDraftStore.setServiceIds(serviceIds);
+    bookingDraftStore.setBarberId(String(appointment.barberId));
+    bookingDraftStore.setStep('services');
     this.navigate('/agendar');
   }
 }

@@ -1,19 +1,17 @@
-import { useLocation } from 'wouter';
-import type { CustomerAppointment } from '@/modules/account/api/appointments';
-import { useBookingDraftStore } from '@/shared/stores/booking-draft-store';
+import { bookingDraftStore } from '@/shared/stores/booking-draft.store';
 
+import { useLocation } from 'wouter';
+
+import type { CustomerAppointment } from '@/modules/account/api/appointments';
 export function useRepeatAppointment() {
   const [, navigate] = useLocation();
-  const setServiceIds = useBookingDraftStore((state) => state.setServiceIds);
-  const setBarberId = useBookingDraftStore((state) => state.setBarberId);
-  const setStep = useBookingDraftStore((state) => state.setStep);
 
   return (appointment: CustomerAppointment) => {
     const serviceIds = appointment.items.map((item) => String(item.serviceId)).filter(Boolean);
     if (!serviceIds.length) return;
-    setServiceIds(serviceIds);
-    setBarberId(String(appointment.barberId));
-    setStep('services');
+    bookingDraftStore.setServiceIds(serviceIds);
+    bookingDraftStore.setBarberId(String(appointment.barberId));
+    bookingDraftStore.setStep('services');
     navigate('/agendar');
   };
 }

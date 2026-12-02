@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/purity */
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -23,10 +24,13 @@ import { Stepper } from '@/shared/components/stepper';
 import { useDebounce } from '@/shared/hooks/use-debounce';
 import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import { useOverlay } from '@/shared/hooks/use-overlay';
-import { useBookingDraftStore } from '@/shared/stores/booking-draft-store';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
+
+import { Observer } from 'mobx-react-lite';
+
+import { bookingDraftStore } from '../stores/booking-draft.store';
 
 import type { ColumnDef } from '@tanstack/react-table';
 interface DemoBooking {
@@ -68,7 +72,6 @@ export default function UiGalleryPage() {
   const debouncedSearch = useDebounce(slotSearch, 250);
   const isDesktop = useMediaQuery('(min-width: 768px)');
   const confirmOverlay = useOverlay('ui-confirm', '1');
-  const bookingStep = useBookingDraftStore((state) => state.step);
   const form = useForm<{ nome: string }>({ defaultValues: { nome: '' } });
   const countdownExpiry = useMemo(() => Date.now() + 5 * 60_000, []);
 
@@ -177,10 +180,14 @@ export default function UiGalleryPage() {
           <CardTitle>Agendamento e status</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
-          <Stepper
-            currentStep={['services', 'barber', 'slot', 'details', 'review'].indexOf(bookingStep)}
-            steps={[{ label: 'Serviço' }, { label: 'Profissional' }, { label: 'Horário' }, { label: 'Dados' }, { label: 'Revisão' }]}
-          />
+          <Observer>
+            {() => (
+              <Stepper
+                currentStep={['services', 'barber', 'slot', 'details', 'review'].indexOf(bookingDraftStore.step)}
+                steps={[{ label: 'Serviço' }, { label: 'Profissional' }, { label: 'Horário' }, { label: 'Dados' }, { label: 'Revisão' }]}
+              />
+            )}
+          </Observer>
           <SlotGrid slots={demoSlots} selectedTime={selectedTime} onSelect={setSelectedTime} />
           <div className="flex flex-wrap gap-2">
             <StatusBadge kind="appointment" status="confirmado" />

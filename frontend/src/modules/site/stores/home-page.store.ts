@@ -5,7 +5,7 @@ import { getPublicUnit } from '@/modules/site/api/unit';
 import { formatDate } from '@/shared/lib/format';
 import { MobxQuery } from '@/shared/lib/query';
 import { BUSINESS_TIME_ZONE } from '@/shared/lib/time';
-import { useBookingDraftStore } from '@/shared/stores/booking-draft-store';
+import { bookingDraftStore } from '@/shared/stores/booking-draft.store';
 
 import { makeAutoObservable, reaction } from 'mobx';
 
@@ -252,7 +252,7 @@ export class HomePageStore {
   }
 
   startBooking(serviceId?: number) {
-    const draft = useBookingDraftStore.getState();
+    const draft = bookingDraftStore.getSnapshot();
     draft.setServiceIds(serviceId !== undefined ? [String(serviceId)] : []);
     draft.setStep('services');
     this.navigate(serviceId ? `/agendar?serviceId=${serviceId}` : '/agendar');

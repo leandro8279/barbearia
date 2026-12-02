@@ -1,9 +1,9 @@
 import { getPublicServiceCatalog, PublicService } from '@/modules/site/api/services';
 
 import { MobxQuery } from '@/shared/lib/query';
-import { useBookingDraftStore } from '@/shared/stores/booking-draft-store';
+import { bookingDraftStore } from '@/shared/stores/booking-draft.store';
 
-import { makeAutoObservable, observableRef, reaction, runInAction } from 'mobx';
+import { makeAutoObservable, reaction } from 'mobx';
 
 const MAX_SERVICES = 4;
 
@@ -18,7 +18,6 @@ function normalize(value: string): string {
 }
 
 export class ServicesStepPageStore {
-  selectedServiceIds: string[] = useBookingDraftStore.getState().serviceIds;
   search = '';
 
   private handledPreselection = '';
@@ -27,11 +26,7 @@ export class ServicesStepPageStore {
 
   constructor(navigate: (path: string) => void) {
     this.navigate = navigate;
-    makeAutoObservable<ServicesStepPageStore, ServicesStepPageStoreExclude>(
-      this,
-      { catalogQuery: false, navigate: false, handledPreselection: false, selectedServiceIds: observableRef },
-      { autoBind: true },
-    );
+    makeAutoObservable<ServicesStepPageStore, ServicesStepPageStoreExclude>(this, { catalogQuery: false, navigate: false, handledPreselection: false }, { autoBind: true });
   }
 
   // ---------- Query ----------
@@ -40,6 +35,10 @@ export class ServicesStepPageStore {
   }
 
   // ---------- Estados ----------
+  get selectedServiceIds() {
+    return bookingDraftStore.serviceIds;
+  }
+
   get isPending() {
     return this.catalogResult.isPending;
   }
@@ -105,35 +104,28 @@ export class ServicesStepPageStore {
 
   toggleService(serviceId: number) {
     const key = String(serviceId);
-    const draft = useBookingDraftStore.getState();
+
     if (this.selectedServiceIds.includes(key)) {
-      draft.setServiceIds(this.selectedServiceIds.filter((id) => id !== key));
+      bookingDraftStore.setServiceIds(this.selectedServiceIds.filter((id) => id !== key));
       return;
     }
     if (this.selectedCount >= MAX_SERVICES) return;
-    draft.setServiceIds([...this.selectedServiceIds, key]);
+    bookingDraftStore.setServiceIds([...this.selectedServiceIds, key]);
   }
 
   continueBooking() {
     if (!this.canContinue) return;
-    useBookingDraftStore.getState().setStep('barber');
+    bookingDraftStore.setStep('barber');
     this.navigate('/agendar/profissional');
   }
 
   // Liga o espelho do Zustand e a pré-seleção por URL (?servico= / ?serviceId=); devolve o disposer.
   start() {
-    const sync = (ids: string[]) => runInAction(() => (this.selectedServiceIds = ids));
-    sync(useBookingDraftStore.getState().serviceIds);
-    const unsubscribe = useBookingDraftStore.subscribe((state) => sync(state.serviceIds));
-    const dispose = reaction(
+    return reaction(
       () => [this.catalogResult.data, this.search] as const,
       ([catalog, search]) => this.applyPreselection(catalog, search),
       { fireImmediately: true },
     );
-    return () => {
-      unsubscribe();
-      dispose();
-    };
   }
 
   private applyPreselection(catalog: Catalog | undefined, search: string) {
@@ -153,6 +145,6 @@ export class ServicesStepPageStore {
     this.handledPreselection = signature;
 
     const service = slug ? catalog.services.find((item) => item.slug === slug) : catalog.services.find((item) => item.id === Number(serviceId));
-    if (service) useBookingDraftStore.getState().setServiceIds([String(service.id)]);
+    if (service) bookingDraftStore.setServiceIds([String(service.id)]);
   }
 }

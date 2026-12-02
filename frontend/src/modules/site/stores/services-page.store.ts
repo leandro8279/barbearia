@@ -1,7 +1,7 @@
 import { getPublicServiceCatalog, PublicServiceCatalog } from '@/modules/site/api/services';
 
 import { MobxQuery } from '@/shared/lib/query';
-import { useBookingDraftStore } from '@/shared/stores/booking-draft-store';
+import { bookingDraftStore } from '@/shared/stores/booking-draft.store';
 
 import { makeAutoObservable } from 'mobx';
 
@@ -122,9 +122,8 @@ export class ServicesPageStore {
   }
 
   startBooking(serviceId: number) {
-    const draft = useBookingDraftStore.getState();
-    draft.setServiceIds([String(serviceId)]);
-    draft.setStep('services');
+    bookingDraftStore.setServiceIds([String(serviceId)]);
+    bookingDraftStore.setStep('services');
     this.navigate(`/agendar?serviceId=${serviceId}`);
   }
 }

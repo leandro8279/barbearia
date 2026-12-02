@@ -2,7 +2,7 @@ import { getBarberNextAvailability, getPublicBarbers } from '@/modules/site/api/
 
 import { MobxQuery } from '@/shared/lib/query';
 import { BUSINESS_TIME_ZONE } from '@/shared/lib/time';
-import { useBookingDraftStore } from '@/shared/stores/booking-draft-store';
+import { bookingDraftStore } from '@/shared/stores/booking-draft.store';
 
 import { makeAutoObservable } from 'mobx';
 
@@ -124,9 +124,8 @@ export class BarbersPageStore {
   }
 
   startBooking(barberId: number) {
-    const draft = useBookingDraftStore.getState();
-    draft.setBarberId(String(barberId));
-    draft.setStep('services');
+    bookingDraftStore.setBarberId(String(barberId));
+    bookingDraftStore.setStep('services');
     this.navigate(`/agendar?barberId=${barberId}`);
   }
 }

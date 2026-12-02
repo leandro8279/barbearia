@@ -1,16 +1,13 @@
+import { UseFormReturn } from 'react-hook-form';
+
 import { AvailableBarber, BookingEstimate, getAvailableBarbers, getBookingEstimate } from '@/modules/booking/api/booking';
+import { CustomerDetailsValues } from '@/modules/booking/schemas/customer-details.schema';
 
 import { formatBRL, formatDateTime, formatDuration } from '@/shared/lib/format';
 import { MobxQuery } from '@/shared/lib/query';
-import { useBookingDraftStore } from '@/shared/stores/booking-draft-store';
+import { bookingDraftStore } from '@/shared/stores/booking-draft.store';
 
-import { compareStructural, makeAutoObservable, observableRef, reaction } from 'mobx';
-
-import type { CustomerDetailsValues } from '@/modules/booking/schemas/customer-details.schema';
-
-import type { UseFormReturn } from 'react-hook-form';
-
-type DraftState = ReturnType<typeof useBookingDraftStore.getState>;
+import { compareStructural, makeAutoObservable, reaction } from 'mobx';
 
 interface CustomerDetailsStepPageStoreDeps {
   navigate: (path: string) => void;
@@ -28,8 +25,7 @@ function formatRange(min: number, max: number, format: (value: number) => string
 }
 
 export class CustomerDetailsStepPageStore {
-  draft: DraftState = useBookingDraftStore.getState();
-  reservationExpired = isExpired(useBookingDraftStore.getState().holdExpiresAt);
+  reservationExpired = isExpired(bookingDraftStore.holdExpiresAt);
 
   readonly form: UseFormReturn<CustomerDetailsValues>;
   private readonly navigate: (path: string) => void;
@@ -39,19 +35,12 @@ export class CustomerDetailsStepPageStore {
   constructor({ navigate, form }: CustomerDetailsStepPageStoreDeps) {
     this.navigate = navigate;
     this.form = form;
-    makeAutoObservable<CustomerDetailsStepPageStore, CustomerDetailsStepPageStoreExclude>(
-      this,
-      { draft: observableRef, form: false, navigate: false, barbersQuery: false, estimateQuery: false },
-      { autoBind: true },
-    );
+    makeAutoObservable<CustomerDetailsStepPageStore, CustomerDetailsStepPageStoreExclude>(this, { form: false, navigate: false, barbersQuery: false, estimateQuery: false }, { autoBind: true });
   }
 
   // ---------- Ciclo de vida ----------
   // Sincroniza o Zustand com o MobX, controla o timer de expiração e os redirecionamentos.
   connect() {
-    this.setDraft(useBookingDraftStore.getState());
-    const unsubscribeDraft = useBookingDraftStore.subscribe((state) => this.setDraft(state));
-
     let timeout: number | undefined;
     const disposeExpiry = reaction(
       () => this.holdExpiresAt,
@@ -75,14 +64,13 @@ export class CustomerDetailsStepPageStore {
           this.navigate('/agendar');
           return;
         }
-        if (active) useBookingDraftStore.getState().setStep('details');
+        if (active) bookingDraftStore.setStep('details');
       },
       { fireImmediately: true, equals: compareStructural },
     );
 
     return () => {
       window.clearTimeout(timeout);
-      unsubscribeDraft();
       disposeExpiry();
       disposeGuard();
     };
@@ -112,6 +100,10 @@ export class CustomerDetailsStepPageStore {
   }
 
   // ---------- Rascunho ----------
+  private get draft() {
+    return bookingDraftStore;
+  }
+
   get serviceIds() {
     return this.draft.serviceIds;
   }
@@ -215,9 +207,6 @@ export class CustomerDetailsStepPageStore {
   }
 
   // ---------- Actions ----------
-  private setDraft(state: DraftState) {
-    this.draft = state;
-  }
 
   private setReservationExpired(expired: boolean) {
     this.reservationExpired = expired;
@@ -240,9 +229,8 @@ export class CustomerDetailsStepPageStore {
   }
 
   returnToSlotSelection() {
-    const draft = useBookingDraftStore.getState();
-    draft.setSlot(draft.date, null, null);
-    draft.setStep('slot');
+    bookingDraftStore.setSlot(bookingDraftStore.date, null, null);
+    bookingDraftStore.setStep('slot');
     this.navigate('/agendar/horario');
   }
 
@@ -252,9 +240,9 @@ export class CustomerDetailsStepPageStore {
 
   saveCustomer(values: CustomerDetailsValues) {
     if (!this.hasActiveReservation) return;
-    const draft = useBookingDraftStore.getState();
-    draft.setCustomer(values);
-    draft.setStep('review');
+
+    bookingDraftStore.setCustomer(values);
+    bookingDraftStore.setStep('review');
     this.navigate('/agendar/revisao');
   }
 }

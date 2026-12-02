@@ -1,8 +1,10 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useRef, useState } from 'react';
 
-import { BookingStep, useBookingDraftStore } from '@/shared/stores/booking-draft-store';
-
+import { reaction } from 'mobx';
 import { useLocation } from 'wouter';
+
+import { bookingDraftStore, BookingStep } from '../stores/booking-draft.store';
 
 const stepPaths: Record<BookingStep, string> = { services: '/agendar', barber: '/agendar/profissional', slot: '/agendar/horario', details: '/agendar/dados', review: '/agendar/revisao' };
 
@@ -10,29 +12,30 @@ const pathSteps = Object.fromEntries(Object.entries(stepPaths).map(([step, path]
 
 export function useBookingDraftUrlSync(): void {
   const [location, navigate] = useLocation();
-  const step = useBookingDraftStore((state) => state.step);
-  const setStep = useBookingDraftStore((state) => state.setStep);
-  const [ready, setReady] = useState(false);
   const lastLocation = useRef(location);
-  const lastStep = useRef(step);
+  const [ready, setReady] = useState(false);
+  const lastStep = useRef(bookingDraftStore.step);
+
+  const [step, setStepState] = useState(bookingDraftStore.step);
+  useEffect(() => reaction(() => bookingDraftStore.step, setStepState), []);
 
   useEffect(() => {
     if (!ready) {
       const stepFromUrl = pathSteps[location];
       if (stepFromUrl) {
-        setStep(stepFromUrl);
+        bookingDraftStore.setStep(stepFromUrl);
         lastStep.current = stepFromUrl;
       }
       lastLocation.current = location;
-      setReady(true);
-      return;
+
+      return setReady(true);
     }
 
     if (location !== lastLocation.current) {
       const stepFromUrl = pathSteps[location];
       lastLocation.current = location;
       if (stepFromUrl && stepFromUrl !== step) {
-        setStep(stepFromUrl);
+        bookingDraftStore.setStep(stepFromUrl);
         lastStep.current = stepFromUrl;
       }
       return;
@@ -44,5 +47,5 @@ export function useBookingDraftUrlSync(): void {
       lastLocation.current = nextLocation;
       navigate(nextLocation, { replace: true });
     }
-  }, [location, navigate, ready, setStep, step]);
+  }, [location, navigate, ready, step]);
 }

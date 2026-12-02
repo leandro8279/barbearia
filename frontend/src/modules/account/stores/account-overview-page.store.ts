@@ -4,7 +4,7 @@ import { getPublicBarbers } from '@/modules/site/api/barbers';
 import { getPublicUnit } from '@/modules/site/api/unit';
 
 import { MobxQuery } from '@/shared/lib/query';
-import { useBookingDraftStore } from '@/shared/stores/booking-draft-store';
+import { bookingDraftStore } from '@/shared/stores/booking-draft.store';
 
 import { makeAutoObservable } from 'mobx';
 
@@ -170,10 +170,9 @@ export class AccountOverviewPageStore {
     const serviceIds = lastCut.items.map((item) => String(item.serviceId)).filter(Boolean);
     if (!serviceIds.length) return;
 
-    const draft = useBookingDraftStore.getState();
-    draft.setServiceIds(serviceIds);
-    draft.setBarberId(String(lastCut.barberId));
-    draft.setStep('services');
+    bookingDraftStore.setServiceIds(serviceIds);
+    bookingDraftStore.setBarberId(String(lastCut.barberId));
+    bookingDraftStore.setStep('services');
     this.navigate('/agendar');
   }
 }

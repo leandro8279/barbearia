@@ -1,6 +1,8 @@
 import { formatBRL, formatDuration } from '@/shared/lib/format';
-import { useBookingDraftStore } from '@/shared/stores/booking-draft-store';
+import { bookingDraftStore } from '@/shared/stores/booking-draft.store';
 import { Button } from '@/shared/ui/button';
+
+import { observer } from 'mobx-react-lite';
 
 interface BookingSummaryFooterProps {
   actionLabel: string;
@@ -12,9 +14,9 @@ function formatDurationRange(minimum: number, maximum: number): string {
   return minimum === maximum ? formatDuration(minimum) : `${formatDuration(minimum)}–${formatDuration(maximum)}`;
 }
 
-export function BookingSummaryFooter({ actionLabel, disabled, onContinue }: BookingSummaryFooterProps) {
-  const serviceIds = useBookingDraftStore((state) => state.serviceIds);
-  const barberId = useBookingDraftStore((state) => state.barberId);
+export const BookingSummaryFooter = observer(({ actionLabel, disabled, onContinue }: BookingSummaryFooterProps) => {
+  const serviceIds = bookingDraftStore.serviceIds;
+  const barberId = bookingDraftStore.barberId;
   const estimateQuery = useBookingEstimate(serviceIds, barberId);
   const hasServices = serviceIds.length > 0;
   const duration =
@@ -50,4 +52,4 @@ export function BookingSummaryFooter({ actionLabel, disabled, onContinue }: Book
       </div>
     </aside>
   );
-}
+});
